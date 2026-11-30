@@ -128,10 +128,10 @@ const Campaign = () => {
 
         <section className="cp-sec" id="products">
           <div className="cp-wrap">
-            {/* <div className="cp-sec-head">
+            <div className="cp-sec-head">
               <h2 className="cp-h2">Products we are proud of</h2>
-              <a className="cp-btn cp-btn--outline" href="#products">View all our products</a>
-            </div> */}
+              {/* <a className="cp-btn cp-btn--outline" href="#products">View all our products</a> */}
+            </div>
 
             <div className="grid grid-cols-2 xl:grid-cols-3 gap-5 w-full">
               {visible.map((slug) => (
@@ -189,7 +189,7 @@ const Campaign = () => {
                 />
               </div>
             </div>
-            <p className="cp-video__caption">Watch how the Forme range transforms a space.</p>
+            <p className="cp-video__caption">Watch how the Twiggy range transforms a space.</p>
           </div>
         </section>
 
