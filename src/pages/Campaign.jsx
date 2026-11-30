@@ -7,7 +7,7 @@ import { CircularPagination } from '../components/CircularPagination'
 import './campaign.css'
 
 const PER_PAGE = 15
-const HERO_IMAGE = '/images/campaigns/twiggy/hero.jpg'
+const HERO_IMAGE = '/images/twiggy/hero.jpg'
 const TWIGGY_QUERY = 'twiggy'
 const FACEBOOK_VIDEO_SRC =
   'https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1483392097185668%2F&show_text=false&width=1280&height=720&t=0'
