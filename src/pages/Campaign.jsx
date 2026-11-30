@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import Layout from '../layout/Layout'
@@ -8,38 +8,18 @@ import './campaign.css'
 
 const PER_PAGE = 15
 const HERO_IMAGE = '/images/campaigns/twiggy/hero.jpg'
-const YOUTUBE_ID = 'M7lc1UVf-VE'
-
-const PRODUCTS = [
-  'twiggy-carta-zucchero-matt-38x380mm',
-  'twiggy-dune-lux-38x380mm',
-  'twiggy-dune-matt-38x380mm',
-  'twiggy-kajal-matt-38x380mm',
-  'twiggy-kajal-lux-38x380mm',
-  'twiggy-luna-lux-38x380mm',
-  'twiggy-luna-matt-38x380mm',
-  'twiggy-menta-lux-38x380mm',
-  'twiggy-menta-matt-38x380mm',
-  'twiggy-mattone-lux-38x380mm',
-  'twiggy-mattone-matt-38x380mm',
-  'twiggy-nudo-lux-38x380mm',
-  'twiggy-nudo-matt-38x380mm',
-  'twiggy-oliva-lux-38x380mm',
-  'twiggy-oliva-matt-38x380mm',
-  'twiggy-terra-lux-38x380mm',
-  'twiggy-blu-petrolio-lux-38x380mm',
-  'twiggy-blu-petrolio-matt-38x380mm',
-  'twiggy-carta-zucchero-lux-38x380mm',
-  'twiggy-terra-matt-38x380mm',
-]
+const TWIGGY_QUERY = 'twiggy'
+const FACEBOOK_VIDEO_SRC =
+  'https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1483392097185668%2F&show_text=false&width=1280&height=720&t=0'
 
 const DOWNLOADS = [
-  { title: 'Forme Hexagon Catalogue', category: 'Catalogue', type: 'PDF', size: '8.4 MB' },
-  { title: 'Forme Technical Info Sheet', category: 'Info sheet', type: 'PDF', size: '1.2 MB' },
-  { title: 'Canis Dog Collection Brochure', category: 'Brochure', type: 'PDF', size: '3.9 MB' },
-  { title: 'Installation and Care Guide', category: 'Guide', type: 'PDF', size: '2.1 MB' },
-  { title: 'Colour and Finish Swatch Sheet', category: 'Info sheet', type: 'PDF', size: '950 KB' },
-  { title: 'Price List (per m²)', category: 'Price list', type: 'XLS', size: '180 KB' },
+  {
+    title: 'Twiggy Catalog',
+    category: 'Catalogue',
+    type: 'PDF',
+    size: '1.9 MB',
+    href: '/images/twiggy/self-style-twiggy.pdf',
+  },
 ]
 
 const POINTS = [
@@ -62,7 +42,39 @@ const ArrowDown = () => (
 
 const Campaign = () => {
   const [page, setPage] = useState(1)
-  const [playing, setPlaying] = useState(false)
+  const [PRODUCTS, setProducts] = useState([])
+
+  useEffect(() => {
+    let cancelled = false
+
+    const fetchTwiggyProducts = async () => {
+      try {
+        const params = new URLSearchParams({
+          q: TWIGGY_QUERY,
+          limit: '100',
+          offset: '0',
+        })
+        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/search.php?${params}`)
+        if (!res.ok) throw new Error('Failed to fetch Twiggy products')
+        const data = await res.json()
+        if (data.status !== 'success') throw new Error('Invalid response format')
+
+        const slugs = (data.data || [])
+          .map((product) => product.slug)
+          .filter((slug) => typeof slug === 'string' && slug.toLowerCase().includes(TWIGGY_QUERY))
+
+        if (!cancelled) setProducts(slugs)
+      } catch (err) {
+        console.error(err)
+        if (!cancelled) setProducts([])
+      }
+    }
+
+    fetchTwiggyProducts()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const total = PRODUCTS.length
   const pages = Math.max(1, Math.ceil(total / PER_PAGE))
@@ -116,10 +128,10 @@ const Campaign = () => {
 
         <section className="cp-sec" id="products">
           <div className="cp-wrap">
-            <div className="cp-sec-head">
+            {/* <div className="cp-sec-head">
               <h2 className="cp-h2">Products we are proud of</h2>
               <a className="cp-btn cp-btn--outline" href="#products">View all our products</a>
-            </div>
+            </div> */}
 
             <div className="grid grid-cols-2 xl:grid-cols-3 gap-5 w-full">
               {visible.map((slug) => (
@@ -148,7 +160,7 @@ const Campaign = () => {
             </div>
             <div className="cp-drows">
               {DOWNLOADS.map((item) => (
-                <a className="cp-drow" href="#downloads" key={item.title} aria-label={`Download ${item.title} (${item.type}, ${item.size})`}>
+                <a className="cp-drow" href={item.href} download key={item.title} aria-label={`Download ${item.title} (${item.type}, ${item.size})`}>
                   <span className="cp-drow__type" aria-hidden="true">{item.type}</span>
                   <span>
                     <span className="cp-drow__title">{item.title}</span>
@@ -168,26 +180,13 @@ const Campaign = () => {
             </div>
             <div className="cp-vwrap">
               <div className="cp-player">
-                {playing ? (
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?autoplay=1&rel=0`}
-                    title="See it in action"
-                    allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
-                    allowFullScreen
-                    referrerPolicy="strict-origin-when-cross-origin"
-                  />
-                ) : (
-                  <button type="button" className="cp-player__poster" onClick={() => setPlaying(true)} aria-label="Play video">
-                    <img src={HERO_IMAGE} alt="" />
-                    <span className="cp-player__play">
-                      <span>
-                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                          <path d="M6 4l14 8-14 8z" />
-                        </svg>
-                      </span>
-                    </span>
-                  </button>
-                )}
+                <iframe
+                  src={FACEBOOK_VIDEO_SRC}
+                  title="See it in action"
+                  allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"
+                  allowFullScreen
+                  scrolling="no"
+                />
               </div>
             </div>
             <p className="cp-video__caption">Watch how the Forme range transforms a space.</p>
