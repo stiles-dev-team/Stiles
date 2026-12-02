@@ -375,12 +375,12 @@ const TOILET_ITEMS = [
     href: `${TOILET_BASE}/shower-toilets`,
     image: "/images/sanware/new-toilets/Shower%20Toilets%20-%20transparent%20darker.png",
   },
-  {
-    label: "Aquaclean Toilets",
-    slug: "aquaclean-toilets",
-    href: `${TOILET_BASE}/aquaclean-toilets`,
-    image: "/images/sanware/toilets/Aquaclean%20Toilets.png",
-  },
+  // {
+  //   label: "Aquaclean Toilets",
+  //   slug: "aquaclean-toilets",
+  //   href: `${TOILET_BASE}/aquaclean-toilets`,
+  //   image: "/images/sanware/toilets/Aquaclean%20Toilets.png",
+  // },
   {
     label: "Toilet Seats",
     slug: "toilet-seats",
