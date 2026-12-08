@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /campaigns/twiggy/connect
+Disallow: /campaigns/twiggy/confirmation
+Disallow: /campaigns/twiggy
+Disallow: /campaigns
+Disallow: /campaign/twiggy
