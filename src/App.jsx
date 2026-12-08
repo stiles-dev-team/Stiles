@@ -78,8 +78,8 @@ function App() {
           <Route path="/admin/*" element={<Admin />} />
 
           <Route path="/promo/:promo" element={<Promo />} />
-          <Route path="/campaigns/twiggy/consult" element={<CampaignConsult />} />
-          <Route path="/campaigns/twiggy/thank-you" element={<CampaignThankYou />} />
+          <Route path="/campaigns/twiggy/connect" element={<CampaignConsult />} />
+          <Route path="/campaigns/twiggy/confirmation" element={<CampaignThankYou />} />
           <Route path="/campaigns/twiggy" element={<Campaign />} />
           <Route path="/campaigns" element={<Navigate to="/campaigns/twiggy" replace />} />
           <Route path="/campaign/twiggy" element={<Navigate to="/campaigns/twiggy" replace />} />

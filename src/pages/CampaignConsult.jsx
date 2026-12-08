@@ -32,6 +32,8 @@ const BRANCHES = [
 
 const PHONE_PATTERN = '(?=.*\\d(?:.*\\d){9}).{10,24}'
 
+const DUPLICATE_EMAIL_MESSAGE = 'We have already captured your email and will keep you updated with the product range.'
+
 const FIELD_MESSAGES = {
   name: { valueMissing: 'Enter your name.' },
   email: { valueMissing: 'Enter your email address.', typeMismatch: 'Enter a valid email address.' },
@@ -191,6 +193,7 @@ const CampaignConsult = () => {
 
   const handleChange = (event) => {
     const { name, value } = event.target
+    if (name === 'email') setError('')
     setFormData((current) => ({ ...current, [name]: value }))
   }
 
@@ -216,16 +219,22 @@ const CampaignConsult = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
-          campaign: 'Twiggy',
+          campaign: 'twiggy',
         }),
       })
 
       const data = await response.json().catch(() => ({}))
-      if (!response.ok) {
+      if (data.error === 'email_exists' || response.status === 409) {
+        setError(DUPLICATE_EMAIL_MESSAGE)
+        document.querySelector('.cp-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        return
+      }
+
+      if (!response.ok || data.error) {
         throw new Error(data.error || 'We could not send your enquiry. Please try again.')
       }
 
-      navigate('/campaigns/twiggy/thank-you', { state: { submitted: true } })
+      navigate('/campaigns/twiggy/confirmation', { state: { submitted: true } })
     } catch (err) {
       setError(err.message || 'We could not send your enquiry. Please try again.')
     } finally {

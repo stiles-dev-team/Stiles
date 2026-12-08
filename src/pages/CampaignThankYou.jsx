@@ -11,7 +11,7 @@ const CampaignThankYou = () => {
 
   useEffect(() => {
     if (!submitted) {
-      navigate('/campaigns/twiggy/consult', { replace: true })
+      navigate('/campaigns/twiggy/connect', { replace: true })
       return
     }
     window.scrollTo(0, 0)

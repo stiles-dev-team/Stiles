@@ -4,6 +4,7 @@ ini_set('log_errors', 1);
 ini_set('error_log', __DIR__ . '/api_errors.log');
 error_reporting(E_ALL);
 
+require_once 'config.php';
 require_once 'sendOrderEmail.php';
 
 function campaign_enquiry_field($data, $key, $max) {
@@ -14,7 +15,39 @@ function campaign_enquiry_field($data, $key, $max) {
     return $value;
 }
 
+function ensure_campaigns_table($pdo) {
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS campaigns (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(120) NOT NULL,
+            email VARCHAR(180) NOT NULL,
+            phone VARCHAR(40) NOT NULL,
+            branch VARCHAR(120) NOT NULL,
+            reason VARCHAR(80) NOT NULL,
+            type VARCHAR(40) NOT NULL,
+            details TEXT NOT NULL,
+            campaign VARCHAR(80) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_campaign_email (email)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    ");
+}
+
+function campaign_email_exists($pdo, $email) {
+    $stmt = $pdo->prepare('SELECT id FROM campaigns WHERE LOWER(email) = LOWER(?) LIMIT 1');
+    $stmt->execute([$email]);
+    return (bool) $stmt->fetch();
+}
+
+function reject_existing_campaign_email() {
+    http_response_code(409);
+    echo json_encode(['error' => 'email_exists']);
+    exit();
+}
+
 function sendCampaignEnquiry($data) {
+    global $pdo;
+
     header('Content-Type: application/json');
 
     $name = campaign_enquiry_field($data, 'name', 120);
@@ -51,36 +84,83 @@ function sendCampaignEnquiry($data) {
         exit();
     }
 
-    $campaignLabel = $campaign !== '' ? $campaign : 'Twiggy';
+    $campaignKey = strtolower($campaign !== '' ? $campaign : 'twiggy');
+    $campaignLabel = $campaignKey === 'twiggy' ? 'Twiggy' : $campaign;
+
+    try {
+        ensure_campaigns_table($pdo);
+
+        if (campaign_email_exists($pdo, $email)) {
+            reject_existing_campaign_email();
+        }
+
+        $insert = $pdo->prepare('
+            INSERT INTO campaigns (name, email, phone, branch, reason, type, details, campaign)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ');
+        $insert->execute([
+            $name,
+            $email,
+            $phone,
+            $town,
+            $help,
+            $projectType,
+            $message,
+            $campaignKey,
+        ]);
+        $campaignId = $pdo->lastInsertId();
+    } catch (PDOException $e) {
+        if ((string) $e->getCode() === '23000') {
+            reject_existing_campaign_email();
+        }
+        error_log('Campaign enquiry insert failed: ' . $e->getMessage());
+        http_response_code(500);
+        echo json_encode(['error' => 'We could not send your enquiry. Please try again.']);
+        exit();
+    }
+
     $safe = function ($value) {
         return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
     };
 
     $htmlBody = '
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-</head>
-<body style="font-family:Arial,sans-serif;line-height:1.6;color:#111;">
-  <div style="max-width:600px;margin:0 auto;padding:24px;">
-    <h1 style="font-size:22px;margin:0 0 16px;">' . $safe($campaignLabel) . ' consultant enquiry</h1>
-    <p><strong>Name:</strong> ' . $safe($name) . '</p>
-    <p><strong>Email:</strong> ' . $safe($email) . '</p>
-    <p><strong>Phone:</strong> ' . $safe($phone) . '</p>
-    <p><strong>Town or branch:</strong> ' . $safe($town !== '' ? $town : 'Not provided') . '</p>
-    <p><strong>Help with:</strong> ' . $safe($help !== '' ? $help : 'Not provided') . '</p>
-    <p><strong>Type of project:</strong> ' . $safe($projectType) . '</p>
-    <p><strong>Project details:</strong><br>' . nl2br($safe($message)) . '</p>
-  </div>
-</body>
-</html>';
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <style>
+            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+            .header { background-color: #1a1a1a; color: white; padding: 20px; text-align: center; }
+            .order-details { background-color: #f9f9f9; padding: 20px; margin: 20px 0; }
+            .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #666; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>' . $safe($campaignLabel) . ' consultant enquiry</h1>
+            </div>
+            <div class="order-details">
+                <p><strong>Name:</strong> ' . $safe($name) . '</p>
+                <p><strong>Email:</strong> ' . $safe($email) . '</p>
+                <p><strong>Phone:</strong> ' . $safe($phone) . '</p>
+                <p><strong>Town or branch:</strong> ' . $safe($town !== '' ? $town : 'Not provided') . '</p>
+                <p><strong>Help with:</strong> ' . $safe($help !== '' ? $help : 'Not provided') . '</p>
+                <p><strong>Type of project:</strong> ' . $safe($projectType) . '</p>
+                <p><strong>Project details:</strong><br>' . nl2br($safe($message)) . '</p>
+            </div>
+        </div>
+    </body>
+    </html>';
 
     $subject = $campaignLabel . ' consultant enquiry — ' . $name;
     error_log('Sending campaign enquiry for ' . $campaignLabel);
     $sent = sendSMTPEmail('websales@stiles.co.za', $subject, $htmlBody);
 
     if (!$sent) {
+        if (!empty($campaignId)) {
+            $pdo->prepare('DELETE FROM campaigns WHERE id = ?')->execute([$campaignId]);
+        }
         http_response_code(500);
         echo json_encode(['error' => 'We could not send your enquiry. Please try again.']);
         exit();
@@ -88,22 +168,33 @@ function sendCampaignEnquiry($data) {
 
     $collectionUrl = 'https://stiles.co.za/campaigns/twiggy';
     $confirmationBody = '
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-</head>
-<body style="font-family:Arial,sans-serif;line-height:1.6;color:#111;margin:0;padding:0;">
-  <div style="max-width:600px;margin:0 auto;padding:32px 24px;">
-    <p style="margin:0 0 16px;">Hi ' . $safe($name) . ',</p>
-    <p style="margin:0 0 16px;">Thank you for reaching out to us. Our sales staff will be in touch with you shortly.</p>
-    <p style="margin:28px 0;">
-      <a href="' . $safe($collectionUrl) . '" style="display:inline-block;background:#000000;color:#ffffff;text-decoration:none;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding:14px 28px;border-radius:999px;">View the Twiggy collection</a>
-    </p>
-    <p style="margin:0;color:#333;">Stiles</p>
-  </div>
-</body>
-</html>';
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <style>
+            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+            .header { background-color: #1a1a1a; color: white; padding: 20px; text-align: center; }
+            .order-details { background-color: #f9f9f9; padding: 20px; margin: 20px 0; }
+            .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #666; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>Thank you for reaching out</h1>
+            </div>
+            <div class="order-details">
+                <p>Hi ' . $safe($name) . ',</p>
+                <p>Thank you for reaching out to us. Our sales staff will be in touch with you shortly.</p>
+                <p><a href="' . $safe($collectionUrl) . '">View the Twiggy collection</a></p>
+            </div>
+            <div class="footer">
+                <p>Stiles</p>
+            </div>
+        </div>
+    </body>
+    </html>';
 
     $confirmationSubject = 'Thank you for reaching out | ' . $campaignLabel . ' | Stiles';
     $confirmationSent = sendSMTPEmail($email, $confirmationSubject, $confirmationBody);

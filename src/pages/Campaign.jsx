@@ -212,7 +212,7 @@ const Campaign = () => {
             <div className="cp-cta__inner">
               <h2 className="cp-h2">Talk to a Specialist Style Consultant</h2>
               <p>Planning a project with Twiggy? Our consultants can help with samples, quantities, pricing and delivery.</p>
-              <Link className="cp-btn cp-btn--black cp-btn--lg" to="/campaigns/twiggy/consult">
+              <Link className="cp-btn cp-btn--black cp-btn--lg" to="/campaigns/twiggy/connect">
                 Connect with a consultant
                 <ArrowRight />
               </Link>
