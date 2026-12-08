@@ -22,14 +22,14 @@ const DOWNLOADS = [
   },
   {
     title: 'Twiggy Lux',
-    category: 'Catalogue',
+    category: 'Spec Sheet',
     type: 'PDF',
     size: '396 KB',
     href: '/images/twiggy/twiggy-lux.pdf',
   },
   {
     title: 'Twiggy Matt',
-    category: 'Catalogue',
+    category: 'Spec Sheet',
     type: 'PDF',
     size: '417 KB',
     href: '/images/twiggy/twiggy-mat.pdf',
