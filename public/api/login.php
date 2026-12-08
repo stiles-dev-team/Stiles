@@ -106,7 +106,8 @@ try {
                 'firstName' => $user['first_name'],
                 'lastName' => $user['last_name'],
                 'email' => $user['email']
-            ]
+            ],
+            "is_admin" => $user['is_admin']
         ]);
     } catch (Exception $e) {
         error_log('Error in token storage process: ' . $e->getMessage());

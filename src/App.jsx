@@ -17,6 +17,9 @@ import ProductDisclaimer from "./pages/ProductDisclaimer"
 import ProductBrands from "./pages/ProductBrands"
 import ProductPromos from "./pages/ProductPromos"
 import Promo from "./pages/Promo"
+import Campaign from "./pages/Campaign"
+import CampaignConsult from "./pages/CampaignConsult"
+import CampaignThankYou from "./pages/CampaignThankYou"
 import Cart from "./pages/Cart"
 import ContactUs from "./pages/ContactUs"
 import ContactSingle from "./pages/ContactSingle"
@@ -66,7 +69,6 @@ function App() {
           <Route path="/product-category/brands/:slug" element={<ProductBrands />} />
           <Route path="/product-category/:slug" element={<ProductCategory />} />
           <Route path="/product-category/:category/:slug" element={<ProductSubCategory />} />
-          <Route path="/product-category/:category/:subcategory/:group/:slug" element={<ProductTagCategory />} />
           <Route path="/product-category/:category/:subcategory/:slug" element={<ProductTagCategory />} />
           <Route path="/product/:id" element={<Product />} />
           <Route path="/calore-kamado-jan" element={<Fireplaces />} />
@@ -76,6 +78,11 @@ function App() {
           <Route path="/admin/*" element={<Admin />} />
 
           <Route path="/promo/:promo" element={<Promo />} />
+          <Route path="/campaigns/twiggy/connect" element={<CampaignConsult />} />
+          <Route path="/campaigns/twiggy/confirmation" element={<CampaignThankYou />} />
+          <Route path="/campaigns/twiggy" element={<Campaign />} />
+          <Route path="/campaigns" element={<Navigate to="/campaigns/twiggy" replace />} />
+          <Route path="/campaign/twiggy" element={<Navigate to="/campaigns/twiggy" replace />} />
 
           <Route path="/stiles-terms-and-conditions-of-sale" element={<TermsAndConditions />} />
           <Route path="/end-of-range" element={<EndOfRange />} />
