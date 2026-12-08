@@ -166,7 +166,6 @@ function sendCampaignEnquiry($data) {
         exit();
     }
 
-    $collectionUrl = 'https://stiles.co.za/campaigns/twiggy';
     $confirmationBody = '
     <!DOCTYPE html>
     <html>
@@ -185,9 +184,12 @@ function sendCampaignEnquiry($data) {
                 <h1>Thank you for reaching out</h1>
             </div>
             <div class="order-details">
-                <p>Hi ' . $safe($name) . ',</p>
-                <p>Thank you for reaching out to us. Our sales staff will be in touch with you shortly.</p>
-                <p><a href="' . $safe($collectionUrl) . '">View the Twiggy collection</a></p>
+                <p>Thank you for getting in touch with Stiles.</p>
+                <p>We are delighted that you are considering our collections for your upcoming project and look forward to assisting you with your specification requirements.</p>
+                <p>Our team is currently taking a short festive break and will be attending to all project enquiries from Monday, 4 January 2027.</p>
+                <p>Your enquiry has been received and will be followed up in the new year.</p>
+                <p>We wish you a wonderful festive season and look forward to bringing your design vision to life in 2027.</p>
+                <p>Kind regards,<br>The Stiles Team</p>
             </div>
             <div class="footer">
                 <p>Stiles</p>

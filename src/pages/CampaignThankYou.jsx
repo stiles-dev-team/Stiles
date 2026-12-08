@@ -31,9 +31,15 @@ const CampaignThankYou = () => {
           <div className="cp-wrap">
             <div className="cp-thanks">
               <p className="cp-kicker">The Twiggy Collection</p>
-              <h1 className="cp-h2">Thank you</h1>
+              <h1 className="cp-h2">Your next project starts here!</h1>
               <p>
-                Your enquiry is with our sales team. A specialist consultant will be in touch about samples, quantities, pricing and delivery.
+                Thank you for sharing your project requirements with Stiles. We look forward to exploring the possibilities with you.
+              </p>
+              <p>
+                Our team is currently taking a short festive break and will be attending to project enquiries from 4 January 2027.
+              </p>
+              <p>
+                In the meantime, we invite you to continue exploring our collections and gathering inspiration for your upcoming projects.
               </p>
               <Link className="cp-btn cp-btn--black cp-btn--lg" to="/campaigns/twiggy">
                 Back to the collection
