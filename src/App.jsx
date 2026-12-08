@@ -18,6 +18,8 @@ import ProductBrands from "./pages/ProductBrands"
 import ProductPromos from "./pages/ProductPromos"
 import Promo from "./pages/Promo"
 import Campaign from "./pages/Campaign"
+import CampaignConsult from "./pages/CampaignConsult"
+import CampaignThankYou from "./pages/CampaignThankYou"
 import Cart from "./pages/Cart"
 import ContactUs from "./pages/ContactUs"
 import ContactSingle from "./pages/ContactSingle"
@@ -76,6 +78,8 @@ function App() {
           <Route path="/admin/*" element={<Admin />} />
 
           <Route path="/promo/:promo" element={<Promo />} />
+          <Route path="/campaigns/twiggy/consult" element={<CampaignConsult />} />
+          <Route path="/campaigns/twiggy/thank-you" element={<CampaignThankYou />} />
           <Route path="/campaigns/twiggy" element={<Campaign />} />
           <Route path="/campaigns" element={<Navigate to="/campaigns/twiggy" replace />} />
           <Route path="/campaign/twiggy" element={<Navigate to="/campaigns/twiggy" replace />} />

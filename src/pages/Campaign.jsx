@@ -17,8 +17,22 @@ const DOWNLOADS = [
     title: 'Twiggy Catalog',
     category: 'Catalogue',
     type: 'PDF',
-    size: '1.9 MB',
+    size: '2 MB',
     href: '/images/twiggy/self-style-twiggy.pdf',
+  },
+  {
+    title: 'Twiggy Lux',
+    category: 'Catalogue',
+    type: 'PDF',
+    size: '396 KB',
+    href: '/images/twiggy/twiggy-lux.pdf',
+  },
+  {
+    title: 'Twiggy Matt',
+    category: 'Catalogue',
+    type: 'PDF',
+    size: '417 KB',
+    href: '/images/twiggy/twiggy-mat.pdf',
   },
 ]
 
@@ -196,9 +210,9 @@ const Campaign = () => {
         <section className="cp-sec cp-sec--alt cp-cta" id="cta">
           <div className="cp-wrap">
             <div className="cp-cta__inner">
-              <h2 className="cp-h2">Talk to a specialist sales consultant</h2>
+              <h2 className="cp-h2">Talk to a Specialist Style Consultant</h2>
               <p>Planning a project with Twiggy? Our consultants can help with samples, quantities, pricing and delivery.</p>
-              <Link className="cp-btn cp-btn--black cp-btn--lg" to="/contact-us">
+              <Link className="cp-btn cp-btn--black cp-btn--lg" to="/campaigns/twiggy/consult">
                 Connect with a consultant
                 <ArrowRight />
               </Link>
