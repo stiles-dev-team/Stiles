@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import Layout from '../layout/Layout'
@@ -39,6 +39,15 @@ const mediaEmbed = (url) => {
   return null
 }
 
+const isFileVideo = (url) => {
+  if (!url) return false
+  try {
+    return /\.(mp4|webm|ogg)$/i.test(new URL(url, 'https://stiles.co.za').pathname)
+  } catch {
+    return false
+  }
+}
+
 const shot = (seed, width, height) =>
   `https://picsum.photos/seed/stiles-${seed}/${width}/${height}`
 
@@ -59,13 +68,13 @@ const COLLECTIONS = {
     name: 'Eterea',
     title: 'The Eterea Collection',
     lede: 'Timeless stone. Contemporary versatility.',
-    description: 'A stone-look porcelain range with quiet veining and a calm, architectural palette. Eterea is made to carry a whole interior, from floors to feature walls.',
-    body: 'Soft mineral colour and a light surface movement keep large planes from feeling flat. Pair one tone across a room, or set two close shades against each other for a tailored, continuous floor.',
+    description: 'Inspired by the timeless beauty of natural stone, Eterea brings understated elegance and contemporary sophistication to both indoor and outdoor spaces. Available in four refined colours, the collection offers exceptional versatility for floor and wall applications. Combining the authentic character of natural stone with superior durability and resistance, Eterea strikes the perfect balance between modern aesthetics and everyday functionality, creating beautifully cohesive spaces that stand the test of time.',
+    // body: 'Soft mineral colour and a light surface movement keep large planes from feeling flat. Pair one tone across a room, or set two close shades against each other for a tailored, continuous floor.',
     hero: shot('eterea-hero', 1600, 900),
     heroAlt: 'Pale stone floor in a bright living room',
     scene: shot('eterea-scene', 1280, 720),
     sceneAlt: 'Eterea stone surface in a finished interior',
-    video: '',
+    video: 'https://www.instagram.com/reel/DdDwQ-aIQ82/?jplx=cmlkZzFncTNxc3Vi',
     points: [
       { title: 'Stone character', text: 'Mineral colour and light veining for contemporary rooms.' },
       { title: 'Large format', text: 'Surfaces sized for open floors and quiet wall planes.' },
@@ -80,16 +89,17 @@ const COLLECTIONS = {
       'Eterea Nero',
     ],
     downloads: [
-      ['Eterea Catalogue', 'Catalogue', 'PDF', '2.4 MB'],
-      ['Eterea Spec Sheet', 'Spec Sheet', 'PDF', '420 KB'],
+      ['General', 'Spec Sheet', 'PDF', '2.4 MB', ''],
+      ['Outside', 'Spec Sheet', 'PDF', '420 KB', ''],
+      ['Outside', 'Spec Sheet', 'PDF', '420 KB', ''],
     ],
   },
   'cortina-stone': {
     name: 'Cortina Stone',
     title: 'The Cortina Stone Collection',
     lede: 'Understated elegance. Refined textures.',
-    description: 'Cortina Stone is a quiet stone range with fine linear texture and warm neutral colour. It suits kitchens, living rooms and calm commercial floors.',
-    body: 'The surface reads as dressed stone rather than a loud pattern. Millerighe and soft striations give depth up close and stay restrained across a larger area.',
+    description: 'Inspired by the enduring beauty of natural stone, Cortina Stone captures a sense of purity and timeless elegance. Its delicate veining, reminiscent of memories etched in stone, brings subtle character and depth to its refined aesthetic.',
+    body: 'Available in four sophisticated colours and a variety of textures, the collection offers exceptional versatility and creative freedom. Combining the authentic character of natural stone with contemporary sophistication, Cortina Stone creates beautifully balanced spaces that embody simplicity, refinement and lasting style.',
     hero: shot('cortina-hero', 1600, 900),
     heroAlt: 'Warm stone kitchen with pale textured tiles',
     scene: shot('cortina-scene', 1280, 720),
@@ -109,21 +119,21 @@ const COLLECTIONS = {
       'Cortina Stria Antracite',
     ],
     downloads: [
-      ['Cortina Stone Catalogue', 'Catalogue', 'PDF', '3.1 MB'],
-      ['Cortina Stone Spec Sheet', 'Spec Sheet', 'PDF', '380 KB'],
+      ['Cortina Stone Catalogue', 'Catalogue', 'PDF', '3.1 MB', ''],
+      ['Cortina Stone Spec Sheet', 'Spec Sheet', 'PDF', '380 KB', ''],
     ],
   },
   'dolomia-stone': {
     name: 'Dolomia Stone',
     title: 'The Dolomia Stone Collection',
     lede: 'Organic textures. Natural harmony.',
-    description: 'Dolomia Stone draws on cut stone: vein cut, cross cut and soft mineral colour. It brings a natural surface into precise architectural layouts.',
-    body: 'Almond, ivory and taupe keep the range warm. The movement is organic, so adjoining tiles feel related rather than repeated.',
+    description: 'Inspired by the organic beauty of natural stone, Dolomia Stone captures the richness of earthy textures and intricate mineral detailing. Its distinctive stone patterns and elegant vein-cut designs bring depth, character and a sense of natural harmony to contemporary spaces.',
+    body: 'Available in three refined colours, White, Grey and Almond, the collection offers a variety of sizes, textured and semi-polished finishes and decorative mosaics. Combining authentic stone aesthetics with the durability of porcelain, Dolomia Stone offers exceptional design versatility, creating a seamless connection between indoor and outdoor living.',
     hero: shot('dolomia-hero', 1600, 900),
     heroAlt: 'Beige stone surface beside a timber chair',
     scene: shot('dolomia-scene', 1280, 720),
     sceneAlt: 'Dolomia Stone across a quiet living space',
-    video: '',
+    video: 'https://www.instagram.com/reel/DgZSWPTS0xU/?fqnt=ZXI3bnExcDllaTJo',
     points: [
       { title: 'Cut-stone look', text: 'Vein and cross-cut graphics with a natural, irregular read.' },
       { title: 'Warm minerals', text: 'Almond, ivory and taupe for rooms that need softness.' },
@@ -138,8 +148,8 @@ const COLLECTIONS = {
       'Dolomia Soft Graphite',
     ],
     downloads: [
-      ['Dolomia Stone Catalogue', 'Catalogue', 'PDF', '2.8 MB'],
-      ['Dolomia Stone Spec Sheet', 'Spec Sheet', 'PDF', '410 KB'],
+      ['Dolomia Stone Catalogue', 'Catalogue', 'PDF', '2.8 MB', ''],
+      ['Dolomia Stone Spec Sheet', 'Spec Sheet', 'PDF', '410 KB', ''],
     ],
   },
   easy: {
@@ -152,11 +162,11 @@ const COLLECTIONS = {
     heroAlt: 'Sage kitchen with a glossy tiled backsplash',
     scene: shot('easy-scene', 1280, 720),
     sceneAlt: 'Easy tiles across a kitchen wall',
-    video: '',
+    video: 'https://stiles.co.za/videos/eazy-campaign-vid.mp4',
     points: [
-      { title: 'Crafted colour', text: 'Gloss and matt shades with a handmade variation.' },
-      { title: 'Small format', text: 'Block and limit sizes for splashbacks and feature walls.' },
-      { title: 'Mixable', text: 'Colours designed to be combined in one installation.' },
+      // { title: 'Crafted colour', text: 'Gloss and matt shades with a handmade variation.' },
+      // { title: 'Small format', text: 'Block and limit sizes for splashbacks and feature walls.' },
+      // { title: 'Mixable', text: 'Colours designed to be combined in one installation.' },
     ],
     products: [
       'Easy Block Sage',
@@ -167,21 +177,21 @@ const COLLECTIONS = {
       'Easy Matt Clay',
     ],
     downloads: [
-      ['Easy Catalogue', 'Catalogue', 'PDF', '1.9 MB'],
-      ['Easy Spec Sheet', 'Spec Sheet', 'PDF', '360 KB'],
+      ['Easy Catalogue', 'Catalogue', 'PDF', '1.9 MB', ''],
+      ['Easy Spec Sheet', 'Spec Sheet', 'PDF', '360 KB', ''],
     ],
   },
   beret: {
     name: 'Beret',
     title: 'The Beret Collection',
     lede: 'Expressive colour. Distinctive detail.',
-    description: 'Beret is a glossy rectangular tile in clear, decorative colour. It is meant for walls that should read as a designed surface.',
-    body: 'Rouge, teal, blush, cream and ink can be laid as a single field or as a composed mix. The glaze catches light and keeps a simple format from feeling plain.',
+    description: 'The Beret collection reimagines the charm of traditional handcrafted tiles through a contemporary lens. Its rich tonal variations, expressive colour palette and artisanal aesthetic bring depth, texture and individuality to spaces, striking a beautiful balance between classic character and modern design.',
+    body: 'Available in a variety of carefully curated colours, the porcelain collection features two small formats (50 × 150 mm and 120 × 120 mm), in both gloss and matt finishes, complemented by geometric decorative designs. From soft pastels and timeless neutrals to rich greens and deep blues, Beret offers exceptional creative freedom for floor and wall applications, allowing for distinctive patterns and beautifully personalised spaces.',
     hero: shot('beret-hero', 1600, 900),
     heroAlt: 'Glossy rectangular wall tiles in red, teal and cream',
     scene: shot('beret-scene', 1280, 720),
     sceneAlt: 'A Beret colour wall in a finished room',
-    video: '',
+    video: 'https://www.instagram.com/reel/DghAragSa3x/?lqvp=MTc1eDlxMHRjMnB0NA%3D%3D',
     points: [
       { title: 'Clear colour', text: 'Gloss shades chosen to be used alone or together.' },
       { title: 'Wall format', text: 'A rectangular tile for splashbacks, bars and feature walls.' },
@@ -196,8 +206,8 @@ const COLLECTIONS = {
       'Beret Olive',
     ],
     downloads: [
-      ['Beret Catalogue', 'Catalogue', 'PDF', '2.2 MB'],
-      ['Beret Spec Sheet', 'Spec Sheet', 'PDF', '340 KB'],
+      ['Beret Catalogue', 'Catalogue', 'PDF', '2.2 MB', ''],
+      ['Beret Spec Sheet', 'Spec Sheet', 'PDF', '340 KB', ''],
     ],
   },
 }
@@ -237,10 +247,13 @@ const CampaignArchitectCollection = () => {
   const collection = COLLECTIONS[slug]
   const [page, setPage] = useState(1)
   const [products, setProducts] = useState([])
+  const [playing, setPlaying] = useState(false)
+  const videoRef = useRef(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
     setPage(1)
+    setPlaying(false)
   }, [slug])
 
   useEffect(() => {
@@ -269,7 +282,16 @@ const CampaignArchitectCollection = () => {
   if (!collection) return <Navigate to="/error" replace />
 
   const embed = mediaEmbed(collection.video)
+  const fileVideo = !embed && isFileVideo(collection.video)
   const total = products.length
+
+  const playFile = () => {
+    const video = videoRef.current
+    if (!video) return
+    setPlaying(true)
+    const attempt = video.play()
+    if (attempt) attempt.catch(() => {})
+  }
   const pages = Math.max(1, Math.ceil(total / PER_PAGE))
   const current = Math.min(Math.max(1, page), pages)
   const start = (current - 1) * PER_PAGE
@@ -346,8 +368,14 @@ const CampaignArchitectCollection = () => {
               <p className="cp-sec-sub">Info sheets, catalogues and installation guides for this range.</p>
             </div>
             <div className="cp-drows">
-              {collection.downloads.map(([title, category, type, size]) => (
-                <a className="cp-drow" href="#downloads" key={title} aria-label={`${title} (${type}, ${size})`}>
+              {collection.downloads.map(([title, category, type, size, href]) => (
+                <a
+                  className="cp-drow"
+                  href={href || undefined}
+                  download={href ? '' : undefined}
+                  key={title}
+                  aria-label={href ? `Download ${title} (${type}, ${size})` : `${title} (${type}, ${size})`}
+                >
                   <span className="cp-drow__type" aria-hidden="true">{type}</span>
                   <span>
                     <span className="cp-drow__title">{title}</span>
@@ -375,6 +403,30 @@ const CampaignArchitectCollection = () => {
                     allowFullScreen
                     scrolling="no"
                   />
+                ) : fileVideo ? (
+                  <>
+                    <video
+                      ref={videoRef}
+                      className="cp-player__video"
+                      src={collection.video}
+                      poster={collection.scene}
+                      playsInline
+                      controls={playing}
+                      preload="metadata"
+                    />
+                    {!playing && (
+                      <button type="button" className="cp-player__poster" onClick={playFile}>
+                        <img src={collection.scene} alt={collection.sceneAlt} />
+                        <span className="cp-player__play" aria-hidden="true">
+                          <span>
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M8 5v14l11-7z" />
+                            </svg>
+                          </span>
+                        </span>
+                      </button>
+                    )}
+                  </>
                 ) : collection.video ? (
                   <a
                     className="cp-player__poster"
