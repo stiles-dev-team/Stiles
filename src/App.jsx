@@ -18,6 +18,8 @@ import ProductBrands from "./pages/ProductBrands"
 import ProductPromos from "./pages/ProductPromos"
 import Promo from "./pages/Promo"
 import Campaign from "./pages/Campaign"
+import CampaignArchitects from "./pages/CampaignArchitects"
+import CampaignArchitectCollection from "./pages/CampaignArchitectCollection"
 import CampaignConsult from "./pages/CampaignConsult"
 import CampaignThankYou from "./pages/CampaignThankYou"
 import Cart from "./pages/Cart"
@@ -36,8 +38,6 @@ import BlogPost from "./pages/BlogPost"
 import Profile from "./pages/Profile"
 import Orders from "./pages/Orders"
 import Admin from "./pages/Admin"
-import Test from "./pages/Test"
-import UnderConstruction from "./pages/UnderConstruction"
 import Error404 from "./pages/error404"
 // Component to handle shop redirect
 const ShopRedirect = () => {
@@ -81,6 +81,8 @@ function App() {
           <Route path="/campaigns/twiggy/connect" element={<CampaignConsult />} />
           <Route path="/campaigns/twiggy/confirmation" element={<CampaignThankYou />} />
           <Route path="/campaigns/twiggy" element={<Campaign />} />
+          <Route path="/campaigns/architects/:slug" element={<CampaignArchitectCollection />} />
+          <Route path="/campaigns/architects" element={<CampaignArchitects />} />
           <Route path="/campaigns" element={<Navigate to="/campaigns/twiggy" replace />} />
           <Route path="/campaign/twiggy" element={<Navigate to="/campaigns/twiggy" replace />} />
 
@@ -94,9 +96,6 @@ function App() {
           {/* <Route path="/" element={<UnderConstruction />} /> */}
           <Route path="/error" element={<Error404 />} />
           <Route path="*" element={<Error404 />} />
-
-          {/* Testing */}
-          {/* <Route path="/test" element={<Test />} /> */}
         </Routes>
         <CookieConsent />
       </BrowserRouter>
