@@ -3,10 +3,9 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import Layout from '../layout/Layout'
 import ProductCard from '../components/ProductCard'
-import { CircularPagination } from '../components/CircularPagination'
 import './campaign.css'
 
-const PER_PAGE = 15
+const BATCH = 15
 
 const mediaEmbed = (url) => {
   if (!url) return null
@@ -279,14 +278,15 @@ const keepInStock = async (product) => {
 const CampaignArchitectCollection = () => {
   const { slug } = useParams()
   const collection = COLLECTIONS[slug]
-  const [page, setPage] = useState(1)
+  const [visibleCount, setVisibleCount] = useState(BATCH)
   const [products, setProducts] = useState([])
   const [playing, setPlaying] = useState(false)
   const videoRef = useRef(null)
+  const sentinelRef = useRef(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
-    setPage(1)
+    setVisibleCount(BATCH)
     setPlaying(false)
   }, [slug])
 
@@ -341,11 +341,26 @@ const CampaignArchitectCollection = () => {
     }
   }, [collection])
 
+  useEffect(() => {
+    const node = sentinelRef.current
+    if (!node || visibleCount >= products.length) return undefined
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setVisibleCount((count) => Math.min(count + BATCH, products.length))
+      }
+    }, { rootMargin: '480px' })
+
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [products.length, visibleCount])
+
   if (!collection) return <Navigate to="/error" replace />
 
   const embed = mediaEmbed(collection.video)
   const fileVideo = !embed && isFileVideo(collection.video)
-  const total = products.length
+  const visible = products.slice(0, visibleCount)
+  const hasMore = visibleCount < products.length
 
   const playFile = () => {
     const video = videoRef.current
@@ -354,10 +369,6 @@ const CampaignArchitectCollection = () => {
     const attempt = video.play()
     if (attempt) attempt.catch(() => {})
   }
-  const pages = Math.max(1, Math.ceil(total / PER_PAGE))
-  const current = Math.min(Math.max(1, page), pages)
-  const start = (current - 1) * PER_PAGE
-  const visible = products.slice(start, start + PER_PAGE)
 
   return (
     <Layout>
@@ -411,15 +422,7 @@ const CampaignArchitectCollection = () => {
                 </a>
               ))}
             </div>
-
-            {pages > 1 && (
-              <CircularPagination
-                totalItems={total}
-                itemsPerPage={PER_PAGE}
-                currentPage={current}
-                onPageChange={setPage}
-              />
-            )}
+            {hasMore && <div ref={sentinelRef} aria-hidden="true" style={{ height: 1 }} />}
           </div>
         </section>
 
