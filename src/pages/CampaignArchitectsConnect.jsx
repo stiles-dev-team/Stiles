@@ -41,7 +41,7 @@ const FIELD_MESSAGES = {
   name: { valueMissing: 'Enter your name and surname.' },
   company: { valueMissing: 'Enter your architectural practice or company.' },
   email: { valueMissing: 'Enter your email address.', typeMismatch: 'Enter a valid email address.' },
-  phone: { patternMismatch: 'Enter a valid phone number.' },
+  phone: { valueMissing: 'Enter your contact number.' },
   town: { valueMissing: 'Choose a town or nearest branch.' },
   projectType: { valueMissing: 'Choose residential or commercial.' },
   assistance: { valueMissing: 'Choose how we can assist you.' },
@@ -135,10 +135,8 @@ const applyValidity = (input) => {
   const messages = FIELD_MESSAGES[input.name]
   if (!messages) return ''
 
-  if (input.name === 'phone' && input.value.trim() === '') return ''
-
   const trimmed = input.type === 'checkbox' ? input.checked : input.value.trim()
-  if ((input.name === 'name' || input.name === 'company') && trimmed === '') {
+  if ((input.name === 'name' || input.name === 'company' || input.name === 'phone') && trimmed === '') {
     input.setCustomValidity(messages.valueMissing)
     return messages.valueMissing
   }
@@ -383,10 +381,10 @@ const CampaignArchitectsConnect = () => {
                     id="phone"
                     name="phone"
                     type="tel"
+                    required
                     autoComplete="tel"
                     inputMode="tel"
                     placeholder="Contact number"
-                    pattern="(?=.*\\d(?:.*\\d){9}).{10,24}"
                     value={formData.phone}
                     onChange={handleChange}
                     disabled={loading}
