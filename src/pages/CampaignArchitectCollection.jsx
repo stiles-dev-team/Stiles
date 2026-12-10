@@ -39,6 +39,34 @@ const mediaEmbed = (url) => {
   return null
 }
 
+const localFileUrl = (href) => {
+  try {
+    const url = new URL(href, window.location.href)
+    const local = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    if (local && url.hostname === 'stiles.co.za') {
+      return `/stiles-files${url.pathname}${url.search}`
+    }
+    return href
+  } catch {
+    return href
+  }
+}
+
+const downloadFile = async (href, title, category) => {
+  const res = await fetch(localFileUrl(href))
+  if (!res.ok) throw new Error('Download failed')
+  const blob = await res.blob()
+  const objectUrl = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  const safeName = `${title} - ${category}`.replace(/[\\/:*?"<>|]/g, '').trim() || 'download'
+  link.href = objectUrl
+  link.download = safeName.toLowerCase().endsWith('.pdf') ? safeName : `${safeName}.pdf`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(objectUrl)
+}
+
 const isFileVideo = (url) => {
   if (!url) return false
   try {
@@ -66,12 +94,13 @@ const ArrowDown = () => (
 const COLLECTIONS = {
   eterea: {
     name: 'Eterea',
+    query: 'eterea',
     title: 'The Eterea Collection',
     lede: 'Timeless stone. Contemporary versatility.',
     description: 'Inspired by the timeless beauty of natural stone, Eterea brings understated elegance and contemporary sophistication to both indoor and outdoor spaces. Available in four refined colours, the collection offers exceptional versatility for floor and wall applications. Combining the authentic character of natural stone with superior durability and resistance, Eterea strikes the perfect balance between modern aesthetics and everyday functionality, creating beautifully cohesive spaces that stand the test of time.',
     // body: 'Soft mineral colour and a light surface movement keep large planes from feeling flat. Pair one tone across a room, or set two close shades against each other for a tailored, continuous floor.',
-    hero: shot('eterea-hero', 1600, 900),
-    heroAlt: 'Pale stone floor in a bright living room',
+    hero: 'https://stiles.co.za/images/698b286aadf5e_1770727530_1.png?v=1796814786520',
+    heroAlt: 'Stone-look porcelain floor in a sunlit living room',
     scene: shot('eterea-scene', 1280, 720),
     sceneAlt: 'Eterea stone surface in a finished interior',
     video: 'https://www.instagram.com/reel/DdDwQ-aIQ82/?jplx=cmlkZzFncTNxc3Vi',
@@ -89,19 +118,18 @@ const COLLECTIONS = {
       'Eterea Nero',
     ],
     downloads: [
-      ['General', 'Spec Sheet', 'PDF', '2.4 MB', ''],
-      ['Outside', 'Spec Sheet', 'PDF', '420 KB', ''],
-      ['Outside', 'Spec Sheet', 'PDF', '420 KB', ''],
+      ['Eterea Catalogue', 'Catalogue', 'PDF', '', '/pdf/campaigns/eterea/eterea_catalog.pdf'],
     ],
   },
   'cortina-stone': {
     name: 'Cortina Stone',
+    query: 'cortina',
     title: 'The Cortina Stone Collection',
     lede: 'Understated elegance. Refined textures.',
     description: 'Inspired by the enduring beauty of natural stone, Cortina Stone captures a sense of purity and timeless elegance. Its delicate veining, reminiscent of memories etched in stone, brings subtle character and depth to its refined aesthetic.',
     body: 'Available in four sophisticated colours and a variety of textures, the collection offers exceptional versatility and creative freedom. Combining the authentic character of natural stone with contemporary sophistication, Cortina Stone creates beautifully balanced spaces that embody simplicity, refinement and lasting style.',
-    hero: shot('cortina-hero', 1600, 900),
-    heroAlt: 'Warm stone kitchen with pale textured tiles',
+    hero: 'https://stiles.co.za/images/2025/04/Cortina-Stone-Millerighe-Sabbia-Matt-610x1222mm_Stiles_Lifestyle_Image.png?v=1796814959447',
+    heroAlt: 'Pale stone kitchen with a farmhouse sink and black-framed windows',
     scene: shot('cortina-scene', 1280, 720),
     sceneAlt: 'Cortina Stone used across a kitchen floor and wall',
     video: 'https://www.instagram.com/reel/DgZSWPTS0xU/?fqnt=ZXI3bnExcDllaTJo%5C',
@@ -119,18 +147,18 @@ const COLLECTIONS = {
       'Cortina Stria Antracite',
     ],
     downloads: [
-      ['Cortina Stone Catalogue', 'Catalogue', 'PDF', '3.1 MB', ''],
-      ['Cortina Stone Spec Sheet', 'Spec Sheet', 'PDF', '380 KB', ''],
+      ['Cortina Stone Catalogue', 'Catalogue', 'PDF', '', '/pdf/campaigns/cortina-stone/TUSCANIA_CATALOGO_CORTINA_STONE.pdf'],
     ],
   },
   'dolomia-stone': {
     name: 'Dolomia Stone',
+    query: 'dolomia',
     title: 'The Dolomia Stone Collection',
     lede: 'Organic textures. Natural harmony.',
     description: 'Inspired by the organic beauty of natural stone, Dolomia Stone captures the richness of earthy textures and intricate mineral detailing. Its distinctive stone patterns and elegant vein-cut designs bring depth, character and a sense of natural harmony to contemporary spaces.',
     body: 'Available in three refined colours, White, Grey and Almond, the collection offers a variety of sizes, textured and semi-polished finishes and decorative mosaics. Combining authentic stone aesthetics with the durability of porcelain, Dolomia Stone offers exceptional design versatility, creating a seamless connection between indoor and outdoor living.',
-    hero: shot('dolomia-hero', 1600, 900),
-    heroAlt: 'Beige stone surface beside a timber chair',
+    hero: 'https://stiles.co.za/images/2024/07/Tuscania-Ceramiche-Dolomia-Vein-Cut-Almond-Matt-Rectified-610x1222mm_Stiles_Lifestyle_Image.png?v=1796815226490',
+    heroAlt: 'Close view of a warm beige stone surface beside a timber chair',
     scene: shot('dolomia-scene', 1280, 720),
     sceneAlt: 'Dolomia Stone across a quiet living space',
     video: 'https://www.instagram.com/reel/DgZSWPTS0xU/?fqnt=ZXI3bnExcDllaTJo',
@@ -148,18 +176,22 @@ const COLLECTIONS = {
       'Dolomia Soft Graphite',
     ],
     downloads: [
-      ['Dolomia Stone Catalogue', 'Catalogue', 'PDF', '2.8 MB', ''],
-      ['Dolomia Stone Spec Sheet', 'Spec Sheet', 'PDF', '410 KB', ''],
+      ['Dolomia Stone', 'Catalogue', 'PDF', '', '/pdf/campaigns/dolomia-stone/TUSCANIA_CATALOGO_DOLOMIA_STONE.pdf'],
+      ['Dolomia', 'Spec Sheet', 'PDF', '', '/pdf/campaigns/dolomia-stone/Tuscania-Cermiche-Dolomia.pdf'],
+      ['Dolomia stone vein cut millerighe', 'Spec Sheet', 'PDF', '', '/pdf/campaigns/dolomia-stone/DOLOMIA-STONE-VEIN-CUT-MILLERIGHE.pdf'],
+      ['Dolomia LCR', 'Spec Sheet', 'PDF', '', '/pdf/campaigns/dolomia-stone/Dolomia-LCR.pdf'],
+      ['Dolomia LCR Semi Polished', 'Spec Sheet', 'PDF', '', '/pdf/campaigns/dolomia-stone/Tuscania-Cermiche-Dolomia-LCR-Semi-Polished.pdf'],
     ],
   },
   easy: {
     name: 'Easy',
+    query: 'easy',
     title: 'The Easy Collection',
     lede: 'Artisanal character. Creative expression.',
     description: 'The Easy Collection celebrates the beauty of the handcraft look, combining artisanal charm with contemporary design. Its subtle tonal variations, rich colour palette and distinctive geometric patterns bring warmth, texture and individuality to any space.',
     body: 'Available in ten carefully curated colours, the collection features three distinctive designs, Easy Block, Easy Limit and Easy Long, in a 320 × 625 mm porcelain format, with both gloss and matt finishes. From soft neutrals and earthy tones to expressive greens and deep blues, Easy offers exceptional creative freedom. Combining the visual appeal of small-format tiles with the practicality of a larger format, the collection is ideal for creating striking feature walls, stylish splashbacks and beautifully personalised spaces.',
-    hero: shot('easy-hero', 1600, 900),
-    heroAlt: 'Sage kitchen with a glossy tiled backsplash',
+    hero: 'https://stiles.co.za/images/69c4e17639cba_1774510454_9.png?v=1796815366944',
+    heroAlt: 'Sage kitchen with a glossy pale-green tiled backsplash',
     scene: shot('easy-scene', 1280, 720),
     sceneAlt: 'Easy tiles across a kitchen wall',
     video: 'https://stiles.co.za/videos/eazy-campaign-vid.mp4',
@@ -177,18 +209,18 @@ const COLLECTIONS = {
       'Easy Matt Clay',
     ],
     downloads: [
-      ['Easy Catalogue', 'Catalogue', 'PDF', '1.9 MB', ''],
-      ['Easy Spec Sheet', 'Spec Sheet', 'PDF', '360 KB', ''],
+      ['Easy Catalogue', 'Catalogue', 'PDF', '', '/pdf/campaigns/easy/easy-catalog.pdf'],
     ],
   },
   beret: {
     name: 'Beret',
+    query: 'beret',
     title: 'The Beret Collection',
     lede: 'Expressive colour. Distinctive detail.',
     description: 'The Beret collection reimagines the charm of traditional handcrafted tiles through a contemporary lens. Its rich tonal variations, expressive colour palette and artisanal aesthetic bring depth, texture and individuality to spaces, striking a beautiful balance between classic character and modern design.',
     body: 'Available in a variety of carefully curated colours, the porcelain collection features two small formats (50 × 150 mm and 120 × 120 mm), in both gloss and matt finishes, complemented by geometric decorative designs. From soft pastels and timeless neutrals to rich greens and deep blues, Beret offers exceptional creative freedom for floor and wall applications, allowing for distinctive patterns and beautifully personalised spaces.',
-    hero: shot('beret-hero', 1600, 900),
-    heroAlt: 'Glossy rectangular wall tiles in red, teal and cream',
+    hero: 'https://stiles.co.za/images/69665c948c382_1768316052_7.png?v=1796815486667',
+    heroAlt: 'Wall of glossy rectangular tiles in red, teal, pink and cream',
     scene: shot('beret-scene', 1280, 720),
     sceneAlt: 'A Beret colour wall in a finished room',
     video: 'https://www.instagram.com/reel/DghAragSa3x/?lqvp=MTc1eDlxMHRjMnB0NA%3D%3D',
@@ -206,40 +238,42 @@ const COLLECTIONS = {
       'Beret Olive',
     ],
     downloads: [
-      ['Beret Catalogue', 'Catalogue', 'PDF', '2.2 MB', ''],
-      ['Beret Spec Sheet', 'Spec Sheet', 'PDF', '340 KB', ''],
+      ['Beret 120×120', 'Spec Sheet', 'PDF', '', '/pdf/campaigns/beret/Funky%20Tiles%20Beret%20120x120mm.pdf'],
+      ['Beret 50×150', 'Spec Sheet', 'PDF', '', '/pdf/campaigns/beret/Funky%20Tiles%20Beret%2050x150mm.pdf'],
     ],
   },
 }
 
-const fetchProducts = async (query) => {
-  const params = new URLSearchParams({ q: query, limit: '15', offset: '0' })
-  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/search.php?${params}`)
-  if (!res.ok) return []
-  const data = await res.json()
-  if (data.status !== 'success') return []
-  return data.data || []
+const excludedLabel = (title) => {
+  const label = String(title || '').toLowerCase()
+  return label.includes('tylon epox') || label.includes('clean')
 }
 
-const slugForName = async (name) => {
-  const words = name.toLowerCase().split(/\s+/).filter(Boolean)
-  const phrases = [name]
-  for (let size = words.length - 1; size >= 1; size -= 1) {
-    for (let start = 0; start <= words.length - size; start += 1) {
-      phrases.push(words.slice(start, start + size).join(' '))
-    }
-  }
+const isSoldOutTile = (product, stock) => {
+  if (stock?.onhand === undefined || stock?.onhand === null) return false
 
-  for (const phrase of phrases) {
-    const products = await fetchProducts(phrase)
-    const match = products.find((product) => {
-      const title = String(product.title || '').toLowerCase()
-      return typeof product.slug === 'string' && words.every((word) => title.includes(word))
-    })
-    if (match) return match.slug
-  }
+  const category = typeof product?.product_category === 'string' ? product.product_category : ''
+  const promo = typeof product?.promo === 'string' ? product.promo : ''
+  const tag = typeof product?.product_tag === 'string' ? product.product_tag : ''
+  const notes = `${promo} ${tag}`
+  if (['Coming Soon', 'Backorder', 'Special Order'].some((mark) => notes.includes(mark))) return false
 
-  return null
+  const onhand = Number(stock.onhand)
+  if (category.includes('Sanitary Ware') || category.includes('Slab')) return onhand === 0
+  return onhand < 5
+}
+
+const keepInStock = async (product) => {
+  const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/products.php?slug=${encodeURIComponent(product.slug)}`)
+  if (!res.ok) return true
+  const data = await res.json()
+  const details = data?.data
+  if (data.status !== 'success' || !details?.sku) return true
+
+  const stockRes = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/iq_new.php?code=${encodeURIComponent(details.sku)}`)
+  if (!stockRes.ok) return true
+  const stock = await stockRes.json()
+  return !isSoldOutTile(details, stock?.data)
 }
 
 const CampaignArchitectCollection = () => {
@@ -264,9 +298,37 @@ const CampaignArchitectCollection = () => {
 
     const loadProducts = async () => {
       try {
-        const slugs = await Promise.all(collection.products.map((name) => slugForName(name)))
-        const unique = [...new Set(slugs.filter(Boolean))]
-        if (!cancelled) setProducts(unique)
+        const params = new URLSearchParams({
+          q: collection.query,
+          limit: '100',
+          offset: '0',
+        })
+        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/search.php?${params}`)
+        if (!res.ok) throw new Error('Failed to fetch collection products')
+        const data = await res.json()
+        if (data.status !== 'success') throw new Error('Invalid response format')
+
+        const matches = (data.data || []).filter((product) => (
+          typeof product.slug === 'string'
+          && product.slug.toLowerCase().includes(collection.query)
+          && !excludedLabel(product.title)
+        ))
+
+        const available = []
+        for (let index = 0; index < matches.length; index += 8) {
+          if (cancelled) return
+          const batch = matches.slice(index, index + 8)
+          const kept = await Promise.all(batch.map(async (product) => {
+            try {
+              return await keepInStock(product) ? product.slug : null
+            } catch {
+              return product.slug
+            }
+          }))
+          available.push(...kept.filter(Boolean))
+        }
+
+        if (!cancelled) setProducts(available)
       } catch (err) {
         console.error(err)
         if (!cancelled) setProducts([])
@@ -325,7 +387,7 @@ const CampaignArchitectCollection = () => {
                 <p>{collection.body}</p>
               </div>
             </div>
-            <div className="cp-points">
+            {/* <div className="cp-points">
               {collection.points.map((point, index) => (
                 <div className="cp-point" key={point.title}>
                   <span className="cp-point__n">{`0${index + 1}`}</span>
@@ -333,7 +395,7 @@ const CampaignArchitectCollection = () => {
                   <p>{point.text}</p>
                 </div>
               ))}
-            </div>
+            </div> */}
           </div>
         </section>
 
@@ -372,14 +434,17 @@ const CampaignArchitectCollection = () => {
                 <a
                   className="cp-drow"
                   href={href || undefined}
-                  download={href ? '' : undefined}
                   key={title}
                   aria-label={href ? `Download ${title} (${type}, ${size})` : `${title} (${type}, ${size})`}
+                  onClick={href ? (event) => {
+                    event.preventDefault()
+                    downloadFile(href, title, category).catch(() => {})
+                  } : undefined}
                 >
                   <span className="cp-drow__type" aria-hidden="true">{type}</span>
                   <span>
                     <span className="cp-drow__title">{title}</span>
-                    <span className="cp-drow__meta">{category} · {size}</span>
+                    <span className="cp-drow__meta">{category}</span>
                   </span>
                   <span className="cp-drow__go" aria-hidden="true"><ArrowDown /></span>
                 </a>
@@ -459,7 +524,7 @@ const CampaignArchitectCollection = () => {
             <div className="cp-cta__inner">
               <h2 className="cp-h2">Talk to a Specialist Style Consultant</h2>
               <p>Planning a project with {collection.name}? Our consultants can help with samples, quantities, pricing and delivery.</p>
-              <Link className="cp-btn cp-btn--black cp-btn--lg" to="/campaigns/architects#enquiry">
+              <Link className="cp-btn cp-btn--black cp-btn--lg" to="/campaigns/architects/connect">
                 Discuss your project
                 <ArrowRight />
               </Link>

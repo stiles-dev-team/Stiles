@@ -19,6 +19,8 @@ import ProductPromos from "./pages/ProductPromos"
 import Promo from "./pages/Promo"
 import Campaign from "./pages/Campaign"
 import CampaignArchitects from "./pages/CampaignArchitects"
+import CampaignArchitectsConnect from "./pages/CampaignArchitectsConnect"
+import CampaignArchitectsThankYou from "./pages/CampaignArchitectsThankYou"
 import CampaignArchitectCollection from "./pages/CampaignArchitectCollection"
 import CampaignConsult from "./pages/CampaignConsult"
 import CampaignThankYou from "./pages/CampaignThankYou"
@@ -81,6 +83,8 @@ function App() {
           <Route path="/campaigns/twiggy/connect" element={<CampaignConsult />} />
           <Route path="/campaigns/twiggy/confirmation" element={<CampaignThankYou />} />
           <Route path="/campaigns/twiggy" element={<Campaign />} />
+          <Route path="/campaigns/architects/connect" element={<CampaignArchitectsConnect />} />
+          <Route path="/campaigns/architects/confirmation" element={<CampaignArchitectsThankYou />} />
           <Route path="/campaigns/architects/:slug" element={<CampaignArchitectCollection />} />
           <Route path="/campaigns/architects" element={<CampaignArchitects />} />
           <Route path="/campaigns" element={<Navigate to="/campaigns/twiggy" replace />} />
