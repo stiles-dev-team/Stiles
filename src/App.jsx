@@ -36,8 +36,6 @@ import BlogPost from "./pages/BlogPost"
 import Profile from "./pages/Profile"
 import Orders from "./pages/Orders"
 import Admin from "./pages/Admin"
-import Test from "./pages/Test"
-import UnderConstruction from "./pages/UnderConstruction"
 import Error404 from "./pages/error404"
 // Component to handle shop redirect
 const ShopRedirect = () => {
