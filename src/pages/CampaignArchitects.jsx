@@ -40,7 +40,13 @@ const COLLECTIONS = [
     image: 'https://stiles.co.za/images/69665c948c382_1768316052_7.png?v=1796815486667',
     alt: 'Wall of glossy rectangular tiles in red, teal, pink and cream',
     href: '/campaigns/architects/beret',
-    wide: true,
+  },
+  {
+    name: 'Twiggy',
+    text: 'A chromatic story of 10 modern shades, in Matt and Lux finishes.',
+    image: '/images/twiggy/hero.jpg',
+    alt: 'Twiggy tiles in a warm, modern living space',
+    href: '/campaigns/twiggy',
   },
 ]
 
@@ -65,7 +71,7 @@ const CampaignArchitects = () => {
         <title>Architectural Collections | Stiles</title>
         <meta
           name="description"
-          content="Discover a curated collection of architectural surfaces. Explore Eterea, Cortina Stone, Dolomia Stone, Easy and Beret at Stiles."
+          content="Discover a curated collection of architectural surfaces. Explore Eterea, Cortina Stone, Dolomia Stone, Easy, Beret and Twiggy at Stiles."
         />
       </Helmet>
 

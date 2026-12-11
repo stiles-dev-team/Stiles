@@ -383,6 +383,12 @@ const CampaignArchitectCollection = () => {
             <img src={collection.hero} alt={collection.heroAlt} />
           </div>
           <div className="cp-wrap cp-hero__copy">
+            <Link className="cp-back" to="/campaigns/architects">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M19 12H5M11 18l-6-6 6-6" />
+              </svg>
+              Back
+            </Link>
             <p className="cp-kicker">Stiles | Architectural Collections</p>
             <h1>{collection.title}</h1>
             <a className="cp-btn cp-btn--white" href="#products">Explore the Range</a>

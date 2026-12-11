@@ -129,6 +129,26 @@
   padding-top: 90px;
 }
 
+.campaign-page .cp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.campaign-page .cp-back:hover svg {
+  transform: translateX(-4px);
+}
+
+.campaign-page .cp-back svg {
+  transition: transform 0.2s ease;
+}
+
 .campaign-page .cp-hero h1 {
   margin: 0 0 36px;
   font-size: clamp(40px, 6.4vw, 72px);
