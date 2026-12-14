@@ -14,7 +14,7 @@ export const WALL_TILES_MEGA_MENU = [
       { label: "Patterned", href: `${BASE}/patterned`, categoryName: "Wall Tiles|||Patterned", image: "/images/menu-look/patterned.png" },
       // { label: "Minimalistic", href: `${BASE}/minimalist`, image: "/images/menu-look/minimalist.png" },
       // { label: "Handmade", href: `${BASE}/decor-tiles-wall-tiles`, image: "/images/menu-look/handmade.png" },
-      { label: "Metal Look", href: `${BASE}/metallic-look`, categoryName: "Wall Tiles|||Metal Look", image: "/images/menu-look/metal.png" },
+      { label: "Metal Look", href: `${BASE}/metallic-look`, categoryName: "Wall Tiles|||Metallic Look", image: "/images/menu-look/metal.png" },
       { label: "Subway", href: `${BASE}/subway`, categoryName: "Wall Tiles|||Subway", image: "/images/menu-look/subway.png" },
       // { label: "Smalls", href: `${BASE}/monocolour-wall-tiles`, image: "/images/menu-look/smalls.png" },
       // { label: "Fluted", href: `${BASE}/fluted`, image: "/images/menu-look/fluted.png" },

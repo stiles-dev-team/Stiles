@@ -15,24 +15,6 @@ function campaign_enquiry_field($data, $key, $max) {
     return $value;
 }
 
-function ensure_campaigns_table($pdo) {
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS campaigns (
-            id INT AUTO_INCREMENT PRIMARY KEY,
-            name VARCHAR(120) NOT NULL,
-            email VARCHAR(180) NOT NULL,
-            phone VARCHAR(40) NOT NULL,
-            branch VARCHAR(120) NOT NULL,
-            reason VARCHAR(80) NOT NULL,
-            type VARCHAR(40) NOT NULL,
-            details TEXT NOT NULL,
-            campaign VARCHAR(80) NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE KEY uniq_campaign_email (email)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-    ");
-}
-
 function campaign_email_exists($pdo, $email) {
     $stmt = $pdo->prepare('SELECT id FROM campaigns WHERE LOWER(email) = LOWER(?) LIMIT 1');
     $stmt->execute([$email]);
@@ -88,8 +70,6 @@ function sendCampaignEnquiry($data) {
     $campaignLabel = $campaignKey === 'twiggy' ? 'Twiggy' : $campaign;
 
     try {
-        ensure_campaigns_table($pdo);
-
         if (campaign_email_exists($pdo, $email)) {
             reject_existing_campaign_email();
         }
