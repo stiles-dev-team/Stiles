@@ -32,6 +32,26 @@ const WALL_TILE_COLOUR_IMAGES = {
   yellow: "/images/product-category/colour/wall-tiles/Stiles new catagories websliders_walltile by colouryellow.jpg",
 };
 
+const LARGE_SLAB_COLOUR_IMAGES = {
+  blue: "/images/product-category/colour/large-slabs/Stiles new catagories websliders_large slab_by colour_blue.jpg",
+  brown: "/images/product-category/colour/large-slabs/Stiles new catagories websliders_large slab_by colour_brown.jpg",
+  gold: "/images/product-category/colour/large-slabs/Stiles new catagories websliders_large slab_by colour_gold.jpg",
+  green: "/images/product-category/colour/large-slabs/Stiles new catagories websliders_large slab_by colour_green.jpg",
+  grey: "/images/product-category/colour/large-slabs/Stiles new catagories websliders_large slab_by colour_grey.jpg",
+  pink: "/images/product-category/colour/large-slabs/Stiles new catagories websliders_large slab_by colour_pink.jpg",
+  white: "/images/product-category/colour/large-slabs/Stiles new catagories websliders_large slab_by colour_white.jpg",
+};
+
+const MOSAIC_COLOUR_IMAGES = {
+  blue: "/images/product-category/colour/mosaics/Stiles new catagories websliders_decor_by colour_blue.jpg",
+  brown: "/images/product-category/colour/mosaics/Stiles new catagories websliders_decor_by colour_brown.jpg",
+  green: "/images/product-category/colour/mosaics/Stiles new catagories websliders_decor_by colour_green.jpg",
+  grey: "/images/product-category/colour/mosaics/Stiles new catagories websliders_decor_by colour_grey.jpg",
+  pink: "/images/product-category/colour/mosaics/Stiles new catagories websliders_decor_by colour_pink.jpg",
+  white: "/images/product-category/colour/mosaics/Stiles new catagories websliders_decor_by colour_white.jpg",
+  yellow: "/images/product-category/colour/mosaics/Stiles new catagories websliders_decor_by colour_yellow.jpg",
+};
+
 const CATEGORY_DATA_URL = "/data/navbar-categories.json";
 
 let categoryRecords = Array.isArray(navbarCategories) ? navbarCategories : [];
@@ -184,6 +204,10 @@ const colourImageForSlug = (slug) => {
     "floor-tiles": FLOOR_TILE_COLOUR_IMAGES,
     flooring: FLOOR_TILE_COLOUR_IMAGES,
     "wall-tiles": WALL_TILE_COLOUR_IMAGES,
+    "large-slab": LARGE_SLAB_COLOUR_IMAGES,
+    "large-slabs": LARGE_SLAB_COLOUR_IMAGES,
+    mosaics: MOSAIC_COLOUR_IMAGES,
+    "decor-mosaics": MOSAIC_COLOUR_IMAGES,
   };
   const images = imagesBySlug[slug];
   if (!images || typeof window === "undefined") return "";
