@@ -195,6 +195,13 @@ const Hero = ({ content }) => {
   const heroContent =  {
     slides: [
           {
+            id: 0,
+            title: "",
+            background_image: "/images/home/stiles-break.jpg",
+            overlay: false,
+            containMobile: true
+          },
+          {
             id: 1,
             // title: "New @ Stiles",
             title: "The latest style at your fingertips",
@@ -239,22 +246,28 @@ const Hero = ({ content }) => {
         type: 'loop'
       }}>
         {heroContent.slides.map((slide, index) => (
-          <SplideSlide key={slide.id} className="w-full h-lvh flex flex-col justify-center items-center">
-            <div className='w-full h-lvh absolute z-10 top-0 left-0 bg-black/20'></div>
-            <picture>
+          <SplideSlide key={slide.id} className={`w-full h-lvh flex flex-col justify-center items-center ${slide.containMobile ? 'bg-[#efe8df] md:bg-transparent' : ''}`}>
+            {slide.overlay !== false && (
+              <div className='w-full h-lvh absolute z-10 top-0 left-0 bg-black/20'></div>
+            )}
+            <picture className="absolute inset-0 h-full w-full">
               {
                 slide.background_image_mobile && (
                   <source srcSet={slide.background_image_mobile} media="(max-width: 768px)" />
                 )
               }
-               <img src={slide.background_image} alt={slide.title || "Stiles Home"} className='w-full h-lvh absolute top-0 left-0 z-0 object-cover object-center-bottom lg:object-center' />
+               <img src={slide.background_image} alt={slide.title || "Stiles Home"} className={`h-full w-full ${slide.containMobile ? 'object-contain object-center md:object-cover' : `object-cover ${slide.overlay === false ? 'object-center' : 'object-center-bottom lg:object-center'}`}`} />
             </picture>
+            {(slide.title || slide.button_text) && (
             <div className='relative z-10 container mx-auto px-4'>
-              <h1 className='text-white text-4xl md:text-7xl font-bold uppercase pb-5 w-full max-w-3xl'>{slide.title}</h1>
+              {slide.title && (
+                <h1 className='text-white text-4xl md:text-7xl font-bold uppercase pb-5 w-full max-w-3xl'>{slide.title}</h1>
+              )}
               {slide.subtitle && (
                 <p className='text-white text-lg md:text-xl mb-5 w-full max-w-2xl whitespace-pre-line'>{slide.subtitle}</p>
               )}
 
+              {slide.button_text && (
                 <div>
                   <ButtonStiles
                     text={slide.button_text}
@@ -263,6 +276,7 @@ const Hero = ({ content }) => {
                     extraStyle="!text-sm !px-5 !py-2.5 !min-w-40 lg:!text-base lg:!p-4 lg:!min-w-64"
                   />
                 </div>
+              )}
               {/* {index === 0 ? (
                 <div className='w-full flex justify-center mt-12'>
                   <ButtonStiles
@@ -278,6 +292,7 @@ const Hero = ({ content }) => {
                 </div>
               )} */}
             </div>
+            )}
           </SplideSlide>
         ))}
       </Splide>
